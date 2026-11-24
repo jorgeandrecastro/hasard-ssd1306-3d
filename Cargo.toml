@@ -1,14 +1,14 @@
 
 [package]
-name = "embassy-ssd1306-3d"
+name = "hazard3-ssd1306-3d"
 version = "0.2.2"
 edition = "2024"
 authors = ["Jorge Andre Castro <georgeandrec@gmail.com>"]
 license = "GPL-2.0-or-later"
-description = "A no_std wireframe 3D engine for SSD1306 OLED displays"
-repository = "https://github.com/jorgeandrecastro/embassy-ssd1306-3d"
-documentation = "https://docs.rs/embassy-ssd1306-3d"
-keywords = ["embedded", "3d", "ssd1306", "no-std", "oled"]
+description = "A no_std wireframe 3D engine for SSD1306 OLED displays in the Hazard3 async ecosystem"
+repository = "https://github.com/jorgeandrecastro/hazard3-ssd1306-3d"
+documentation = "https://docs.rs/hazard3-ssd1306-3d"
+keywords = ["hazard3", "3d", "ssd1306", "no-std", "oled"]
 categories = ["embedded", "no-std", "graphics"]
 readme = "README.md"
 
@@ -16,25 +16,14 @@ readme = "README.md"
 default = ["time-upstream"]
 
 # Standard Embassy backend
-time-upstream = [
-    "embassy-ssd1306/time-upstream",
-    "embassy-ssd1306-graphics/time-upstream",
-]
+time-upstream = ["hazard3-ssd1306-graphics/time-upstream"]
 
-# RISC-V backend
-time-riscv = [
-    "embassy-ssd1306/time-riscv",
-    "embassy-ssd1306-graphics/time-riscv",
-]
+# Hazard3 time backend
+time-hazard3 = ["hazard3-ssd1306-graphics/time-hazard3"]
 
 [dependencies]
-embassy-ssd1306-graphics = {
+hazard3-ssd1306-graphics = {
     version = "0.2",
-    default-features = false
-}
-
-embassy-ssd1306 = {
-    version = "0.7",
     default-features = false
 }
 

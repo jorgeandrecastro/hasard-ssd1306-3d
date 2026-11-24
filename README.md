@@ -1,33 +1,24 @@
-# embassy-ssd1306-3d
+# hazard3-ssd1306-3d
 
-A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64), built on top of [`embassy-ssd1306-graphics`](https://github.com/jorgeandrecastro/embassy-ssd1306-graphics).
+A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64), part of
+[Hazard3](https://github.com/jorgeandrecastro/Hazard3), an async Rust framework
+for embedded systems. It uses the Hazard3 SSD1306 graphics and driver crates
+to render meshes to an OLED framebuffer and flush it asynchronously over I2C.
 
-Zero allocation · No unsafe code · Integer-friendly · Tested on RP2350 / ready for Cortex-M
-
----
-
-## RISC-V support
-
-This crate supports Embassy's RISC-V time backend through the `time-riscv` feature:
-
-```toml
-[dependencies]
-embassy-ssd1306-3d = { version = "0.2", default-features = false, features = ["time-riscv"] }
-embassy-ssd1306-graphics = { version = "0.2", default-features = false, features = ["time-riscv"] }
-```
+Zero allocation · No unsafe code · Integer-friendly
 
 ---
 
 ## Complete stack
 
 ```text
-embassy-ssd1306-3d          ← this crate (3D → 2D)
-    ├── embassy-ssd1306-graphics   (line, circle, triangle…)
+hazard3-ssd1306-3d          ← this crate (3D → 2D)
+    ├── hazard3-ssd1306-graphics   (line, circle, triangle…)
     ├── embedded-vector            (Vec3)
     ├── embedded-matrix            (Matrix3x3 rotations)
     └── embedded-trig-f32          (sin, cos)
             ↓
-    embassy-ssd1306  (framebuffer · I2C · flush)
+    hazard3-ssd1306  (framebuffer · I2C · flush)
             ↓
     OLED SSD1306 128×64
 ```
@@ -38,33 +29,57 @@ embassy-ssd1306-3d          ← this crate (3D → 2D)
 
 ```toml
 [dependencies]
-embassy-ssd1306-3d       = "0.2"
-embassy-ssd1306-graphics = "0.2"
+hazard3-ssd1306-3d       = { path = "../hazard3-ssd1306-3d" }
+hazard3-ssd1306-graphics = "0.2.4"
 embedded-vector          = "0.1"
-embassy-ssd1306          = "0.7"
+hazard3-ssd1306-driver   = { package = "hazard3-ssd1306", version = "0.7" }
 embedded-trig-f32        = "0.3"
+embedded-hal-async       = "1.0"
 ```
+
+Adjust the path to your checkout. The driver dependency is renamed to
+`hazard3-ssd1306-driver` here so its Rust import is `hazard3_ssd1306_driver`.
+
+### Time backend
+
+The default `time-upstream` feature selects the upstream time backend. To select
+the Hazard3 backend instead, disable default features and enable `time-hazard3`
+on this crate. Enable the same backend on any direct graphics or driver
+dependencies; the backends are mutually exclusive.
+
+```toml
+[dependencies]
+hazard3-ssd1306-3d = { path = "../hazard3-ssd1306-3d", default-features = false, features = ["time-hazard3"] }
+hazard3-ssd1306-graphics = { version = "0.2.4", default-features = false, features = ["time-hazard3"] }
+hazard3-ssd1306-driver = { package = "hazard3-ssd1306", version = "0.7.4", default-features = false }
+```
+
+**Known limitation:** `hazard3-ssd1306` 0.7.4 refers to the old
+`embassy_time_riscv` crate name when this backend is enabled. A corrected driver
+release is needed before the Hazard3 backend can be used.
 
 ---
 
 ## Quick start
 
 ```rust
-use embassy_ssd1306_3d::{cube, Camera, rotation_xyz};
-use embassy_ssd1306_graphics::Graphics;
+use hazard3_ssd1306_3d::{cube, Camera, rotation_xyz};
+use hazard3_ssd1306_driver::Ssd1306;
+use hazard3_ssd1306_graphics::Graphics;
+use embedded_hal_async::i2c::I2c;
 
-let cam  = Camera::new(64.0, 32.0, 80.0);  // cx, cy, focal length
-let mesh = cube(18.0);                      // half-side length: 18 px
-
-loop {
+async fn draw<I: I2c>(i2c: I, angle: f32) -> Result<(), I::Error> {
+    let mut oled = Ssd1306::new(i2c, 0x3C);
+    oled.init().await?;
+    let cam = Camera::new(64.0, 32.0, 80.0);
+    let mesh = cube(18.0);
     oled.clear();
     {
         let mut gfx = Graphics::new(&mut oled);
-        let rot = rotation_xyz(ax, ay, az);
+        let rot = rotation_xyz(angle, angle, angle);
         mesh.draw_wireframe(&mut gfx, &cam, &rot);
     }
-    oled.flush().await.unwrap();
-    angle += 0.05;
+    oled.flush().await
 }
 ```
 
@@ -169,7 +184,7 @@ let i = icosahedron(16.0);
 
 ```rust
 use embedded_vector::Vec3;
-use embassy_ssd1306_3d::{Mesh, Edge};
+use hazard3_ssd1306_3d::{Mesh, Edge};
 
 // Tetrahedron: 4 vertices, 6 edges
 let tetra: Mesh<4, 6> = Mesh {
@@ -188,77 +203,48 @@ let tetra: Mesh<4, 6> = Mesh {
 
 ---
 
-## Complete example: multi-object rotation
+## Multi-object rotation
 
 ```rust
-#![no_std]
-#![no_main]
-
-use embassy_executor::Spawner;
-use embassy_rp::bind_interrupts;
-use embassy_rp::i2c::{Config as I2cConfig, I2c, InterruptHandler as I2cIrqs};
-use embassy_rp::peripherals::I2C0;
-use embassy_time::Timer;
-use embassy_ssd1306::Ssd1306;
-use embassy_ssd1306_graphics::Graphics;
-use embassy_ssd1306_3d::{cube, pyramid, octahedron, icosahedron, rotation_xyz, Camera};
+use hazard3_ssd1306_3d::{cube, pyramid, octahedron, icosahedron, rotation_xyz, Camera};
+use hazard3_ssd1306_graphics::Graphics;
 use embedded_trig_f32::consts::TAU;
-use {defmt_rtt as _, panic_probe as _};
-use rp2350_linker as _;
 
-bind_interrupts!(struct Irqs { I2C0_IRQ => I2cIrqs<I2C0>; });
+// Initialize `oled` with the driver required by the graphics library.
+const FRAMES_PER_SCENE: u32 = 60;
 
-#[unsafe(export_name = "_defmt_panic")]
-fn forced_defmt_panic() -> ! { panic_probe::hard_fault() }
+let cam    = Camera::new(64.0, 32.0, 80.0);
+let cube_m = cube(18.0);
+let pyr_m  = pyramid(14.0, 28.0);
+let octa_m = octahedron(20.0);
+let ico_m  = icosahedron(16.0);
 
-const FRAME_MS:         u64 = 50;
-const FRAMES_PER_SCENE: u32 = 3_000 / 50;
+let mut angle: f32 = 0.0;
+let mut frame: u32 = 0;
 
-#[embassy_executor::main]
-async fn main(_spawner: Spawner) {
-    let p = embassy_rp::init(Default::default());
+loop {
+    let scene = (frame / FRAMES_PER_SCENE) % 4;
 
-    let mut cfg = I2cConfig::default();
-    cfg.frequency = 400_000;
-    let i2c = I2c::new_async(p.I2C0, p.PIN_5, p.PIN_4, Irqs, cfg);
+    oled.clear();
+    oled.draw_rect(0, 0, 128, 64, true);
 
-    let mut oled = Ssd1306::new(i2c, 0x3C);
-    oled.init().await.unwrap();
+    {
+        let mut gfx = Graphics::new(&mut oled);
+        let rot = rotation_xyz(angle * 0.7, angle, angle * 0.4);
 
-    let cam   = Camera::new(64.0, 32.0, 80.0);
-    let cube_m = cube(18.0);
-    let pyr_m  = pyramid(14.0, 28.0);
-    let octa_m = octahedron(20.0);
-    let ico_m  = icosahedron(16.0);
-
-    let mut angle: f32 = 0.0;
-    let mut frame: u32 = 0;
-
-    loop {
-        let scene = (frame / FRAMES_PER_SCENE) % 4;
-
-        oled.clear();
-        oled.draw_rect(0, 0, 128, 64, true);
-
-        {
-            let mut gfx = Graphics::new(&mut oled);
-            let rot = rotation_xyz(angle * 0.7, angle, angle * 0.4);
-
-            match scene {
-                0 => cube_m.draw_wireframe(&mut gfx, &cam, &rot),
-                1 => pyr_m.draw_wireframe(&mut gfx, &cam, &rot),
-                2 => octa_m.draw_wireframe(&mut gfx, &cam, &rot),
-                _ => ico_m.draw_wireframe(&mut gfx, &cam, &rot),
-            }
+        match scene {
+            0 => cube_m.draw_wireframe(&mut gfx, &cam, &rot),
+            1 => pyr_m.draw_wireframe(&mut gfx, &cam, &rot),
+            2 => octa_m.draw_wireframe(&mut gfx, &cam, &rot),
+            _ => ico_m.draw_wireframe(&mut gfx, &cam, &rot),
         }
-
-        oled.flush().await.unwrap();
-
-        angle += 0.05;
-        if angle > TAU { angle -= TAU; }
-        frame = frame.wrapping_add(1);
-        Timer::after_millis(FRAME_MS).await;
     }
+
+    oled.flush().await.unwrap();
+    angle += 0.05;
+    if angle > TAU { angle -= TAU; }
+    frame = frame.wrapping_add(1);
+    // Wait for the next frame using the application's timer.
 }
 ```
 
@@ -276,7 +262,7 @@ draw_wireframe()
     │       └── None if Z + focal ≤ 0 (camera clipping)
     │
     └── line(gfx, x0, y0, x1, y1, true)
-            └── embassy-ssd1306-graphics (integer-only Bresenham)
+            └── hazard3-ssd1306-graphics (integer-only Bresenham)
                     └── oled.draw_pixel()
                             └── SSD1306 framebuffer
 ```

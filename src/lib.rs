@@ -1,6 +1,6 @@
 #![no_std]
 #![forbid(unsafe_code)]
-//! # embassy-ssd1306-3d
+//! # hazard3-ssd1306-3d
 //!
 //! A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64).
 //!
@@ -18,8 +18,8 @@
 //!
 //! ```rust,no_run
 //! use embedded_vector::Vec3;
-//! use embassy_ssd1306_3d::{cube, Camera, rotation_xyz};
-//! use embassy_ssd1306_graphics::Graphics;
+//! use hazard3_ssd1306_3d::{cube, Camera, rotation_xyz};
+//! use hazard3_ssd1306_graphics::Graphics;
 //!
 //! let cam  = Camera::new(64.0, 32.0, 80.0);
 //! let mesh = cube(18.0);
@@ -33,8 +33,7 @@
 //! oled.flush().await.unwrap();
 //! ```
 
-//use embassy_ssd1306::Ssd1306;
-use embassy_ssd1306_graphics::{line, Graphics};
+use hazard3_ssd1306_graphics::{line, Graphics};
 use embedded_hal_async::i2c::I2c;
 use embedded_matrix::Matrix3x3;
 use embedded_trig_f32::{cos, sin};
