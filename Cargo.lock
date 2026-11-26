@@ -122,7 +122,7 @@ dependencies = [
 
 [[package]]
 name = "hazard3-ssd1306-3d"
-version = "0.2.2"
+version = "0.2.3"
 dependencies = [
  "embedded-hal-async",
  "embedded-matrix",

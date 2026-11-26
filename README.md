@@ -1,5 +1,8 @@
 # hazard3-ssd1306-3d
 
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20or%20Apache--2.0-blue.svg)](https://opensource.org/licenses/MIT)
+[![docs.rs](https://docs.rs/hazard3-ssd1306-3d/badge.svg)](https://docs.rs/hazard3-ssd1306-3d)
+
 A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64), part of
 [Hazard3](https://github.com/jorgeandrecastro/Hazard3), an async Rust framework
 for embedded systems. It uses the Hazard3 SSD1306 graphics and driver crates
@@ -29,8 +32,8 @@ hazard3-ssd1306-3d          ← this crate (3D → 2D)
 
 ```toml
 [dependencies]
-hazard3-ssd1306-3d       = { path = "../hazard3-ssd1306-3d" }
-hazard3-ssd1306-graphics = "0.2.4"
+hazard3-ssd1306-3d       = "0.2"
+hazard3-ssd1306-graphics = "0.2"
 embedded-vector          = "0.1"
 hazard3-ssd1306-driver   = { package = "hazard3-ssd1306", version = "0.7" }
 embedded-trig-f32        = "0.3"
@@ -49,9 +52,9 @@ dependencies; the backends are mutually exclusive.
 
 ```toml
 [dependencies]
-hazard3-ssd1306-3d = { path = "../hazard3-ssd1306-3d", default-features = false, features = ["time-hazard3"] }
-hazard3-ssd1306-graphics = { version = "0.2.4", default-features = false, features = ["time-hazard3"] }
-hazard3-ssd1306-driver = { package = "hazard3-ssd1306", version = "0.7.4", default-features = false }
+hazard3-ssd1306-3d = { version = "0.2", default-features = false, features = ["time-hazard3"] }
+hazard3-ssd1306-graphics = { version = "0.2", default-features = false, features = ["time-hazard3"] }
+hazard3-ssd1306-driver = { package = "hazard3-ssd1306", version = "0.7", default-features = false }
 ```
 
 **Known limitation:** `hazard3-ssd1306` 0.7.4 refers to the old
@@ -268,7 +271,16 @@ draw_wireframe()
 ```
 
 ---
+## 🛡️ License
 
-## License
+Licensed under either of:
 
-GPL-2.0-or-later — Jorge Andre Castro
+    MIT license (http://opensource.org/licenses/MIT)
+
+    Apache License, Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0)
+
+at your option.
+
+## 🦅 About
+
+Developed by Jorge Andre Castro.
