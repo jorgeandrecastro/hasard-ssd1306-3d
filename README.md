@@ -3,10 +3,16 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20or%20Apache--2.0-blue.svg)](https://opensource.org/licenses/MIT)
 [![docs.rs](https://docs.rs/hazard3-ssd1306-3d/badge.svg)](https://docs.rs/hazard3-ssd1306-3d)
 
-A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64), part of
-[Hazard3](https://github.com/jorgeandrecastro/Hazard3), an async Rust framework
-for embedded systems. It uses the Hazard3 SSD1306 graphics and driver crates
-to render meshes to an OLED framebuffer and flush it asynchronously over I2C.
+A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64).
+It supports two mutually exclusive async backends:
+
+- **`riscv`** (default): the [Hazard3 async project](https://github.com/jorgeandrecastro/Hazard3)
+  on RISC-V targets.
+- **`arm`**: Embassy on ARM/Cortex-M targets.
+
+This crate is not limited to the Raspberry Pi Pico or to one specific RISC-V
+board. Select the backend that matches the async ecosystem and target
+architecture used by your application.
 
 Zero allocation · No unsafe code · Integer-friendly
 
@@ -30,36 +36,28 @@ hazard3-ssd1306-3d          ← this crate (3D → 2D)
 
 ## Installation
 
-```toml
-[dependencies]
-hazard3-ssd1306-3d       = "0.2"
-hazard3-ssd1306-graphics = "0.2"
-embedded-vector          = "0.1"
-hazard3-ssd1306-driver   = { package = "hazard3-ssd1306", version = "0.7" }
-embedded-trig-f32        = "0.3"
-embedded-hal-async       = "1.0"
-```
-
-Adjust the path to your checkout. The driver dependency is renamed to
-`hazard3-ssd1306-driver` here so its Rust import is `hazard3_ssd1306_driver`.
-
-### Time backend
-
-The default `time-upstream` feature selects the upstream time backend. To select
-the Hazard3 backend instead, disable default features and enable `time-hazard3`
-on this crate. Enable the same backend on any direct graphics or driver
-dependencies; the backends are mutually exclusive.
+For the default Hazard3 RISC-V backend:
 
 ```toml
 [dependencies]
-hazard3-ssd1306-3d = { version = "0.2", default-features = false, features = ["time-hazard3"] }
-hazard3-ssd1306-graphics = { version = "0.2", default-features = false, features = ["time-hazard3"] }
-hazard3-ssd1306-driver = { package = "hazard3-ssd1306", version = "0.7", default-features = false }
+hazard3-ssd1306-3d = { version = "0.3", default-features = false, features = ["riscv"] }
+hazard3-ssd1306-graphics = { version = "0.3", default-features = false, features = ["riscv"] }
+hazard3-ssd1306 = { version = "0.8", default-features = false, features = ["riscv"] }
 ```
 
-**Known limitation:** `hazard3-ssd1306` 0.7.4 refers to the old
-`embassy_time_riscv` crate name when this backend is enabled. A corrected driver
-release is needed before the Hazard3 backend can be used.
+For Embassy on ARM, disable defaults and select `arm` consistently on this crate
+and on direct graphics/driver dependencies:
+
+```toml
+[dependencies]
+hazard3-ssd1306-3d = { version = "0.3", default-features = false, features = ["arm"] }
+hazard3-ssd1306-graphics = { version = "0.3", default-features = false, features = ["arm"] }
+hazard3-ssd1306 = { version = "0.8", default-features = false, features = ["arm"] }
+```
+
+Do not enable `riscv` and `arm` together, or mix their `time-*`/`sync-*`
+features. Cargo features are additive. The application must provide the time
+driver for the selected backend.
 
 ---
 

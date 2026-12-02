@@ -4,6 +4,11 @@
 //!
 //! A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64).
 //!
+//! Select one of two mutually exclusive async backends:
+//! - `riscv` (default): Hazard3 async for RISC-V targets.
+//! - `arm`: Embassy async for ARM/Cortex-M targets.
+//!   Disable default features and enable `arm` to select this backend.
+//!
 //! Uses [`embedded_vector::Vec3`] for vertices,
 //! [`embedded_matrix::Matrix3x3`] for rotations,
 //! and [`embedded_trig_f32`] for sine and cosine.
@@ -16,22 +21,27 @@
 //!
 //! ## Minimal example
 //!
-//! ```rust,no_run
-//! use embedded_vector::Vec3;
-//! use hazard3_ssd1306_3d::{cube, Camera, rotation_xyz};
-//! use hazard3_ssd1306_graphics::Graphics;
-//!
-//! let cam  = Camera::new(64.0, 32.0, 80.0);
-//! let mesh = cube(18.0);
-//!
+//! ```text
 //! oled.clear();
-//! {
-//!     let mut gfx = Graphics::new(&mut oled);
-//!     let rot = rotation_xyz(ax, ay, az);
-//!     mesh.draw_wireframe(&mut gfx, &cam, &rot);
-//! }
-//! oled.flush().await.unwrap();
+//! let mut gfx = Graphics::new(&mut oled);
+//! let cam = Camera::new(64.0, 32.0, 80.0);
+//! let mesh = cube(18.0);
+//! let rot = rotation_xyz(0.1, 0.2, 0.3);
+//! mesh.draw_wireframe(&mut gfx, &cam, &rot);
+//! oled.flush().await?;
 //! ```
+
+#[cfg(all(
+    any(feature = "time-riscv", feature = "sync-riscv"),
+    any(feature = "time-arm", feature = "sync-arm")
+))]
+compile_error!("Hazard3 RISC-V and Embassy ARM features are mutually exclusive; disable default features when selecting ARM.");
+
+#[cfg(all(feature = "riscv", feature = "arm"))]
+compile_error!("Hazard3 RISC-V and Embassy ARM features are mutually exclusive.");
+
+#[cfg(not(any(feature = "time-riscv", feature = "time-arm")))]
+compile_error!("Select a time backend: enable \"riscv\" or \"arm\" (or the corresponding \"time-*\" feature).");
 
 use hazard3_ssd1306_graphics::{line, Graphics};
 use embedded_hal_async::i2c::I2c;

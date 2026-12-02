@@ -1,11 +1,11 @@
 
 [package]
 name = "hazard3-ssd1306-3d"
-version = "0.2.3"
+version = "0.3.0"
 edition = "2024"
 authors = ["Jorge Andre Castro <georgeandrec@gmail.com>"]
 license = "MIT OR Apache-2.0"
-description = "A no_std wireframe 3D engine for SSD1306 OLED displays in the Hazard3 async ecosystem"
+description = "A no_std wireframe 3D engine for SSD1306 OLED displays with Hazard3 RISC-V or Embassy ARM backends"
 repository = "https://github.com/jorgeandrecastro/hazard3-ssd1306-3d"
 documentation = "https://docs.rs/hazard3-ssd1306-3d"
 keywords = ["hazard3", "3d", "ssd1306", "no-std", "oled"]
@@ -13,25 +13,36 @@ categories = ["embedded", "no-std", "graphics"]
 readme = "README.md"
 
 [features]
-default = ["time-upstream"]
+default = ["riscv"]
 
-# Standard Embassy backend
-time-upstream = ["hazard3-ssd1306-graphics/time-upstream"]
+# Hazard3 async for RISC-V
+riscv = ["hazard3-ssd1306-graphics/riscv", "time-riscv", "sync-riscv"]
+time-riscv = ["hazard3-ssd1306-graphics/time-riscv", "dep:hazard3-time", "dep:hazard3-time-driver"]
+sync-riscv = ["hazard3-ssd1306-graphics/sync-riscv", "dep:hazard3-sync"]
 
-# Hazard3 time backend
-time-hazard3 = ["hazard3-ssd1306-graphics/time-hazard3"]
+# Embassy for ARM
+arm = ["hazard3-ssd1306-graphics/arm", "time-arm", "sync-arm"]
+time-arm = ["hazard3-ssd1306-graphics/time-arm", "dep:embassy-time"]
+sync-arm = ["hazard3-ssd1306-graphics/sync-arm", "dep:embassy-sync"]
+
 
 [dependencies]
 hazard3-ssd1306-graphics = {
-    version = "0.2",
+    version = "0.3",
     default-features = false
 }
 
-embedded-vector = { version = "0.1", default-features = false }
-embedded-matrix = { version = "0.3", default-features = false }
-embedded-trig-f32 = { version = "0.3", default-features = false }
+embedded-vector = { version = "0.3", default-features = false }
+embedded-matrix = { version = "0.4", default-features = false }
+embedded-trig-f32 = { version = "0.4", default-features = false }
 
 embedded-hal-async = { version = "1.0", default-features = false }
+
+hazard3-time = { version = "0.5", optional = true, default-features = false }
+hazard3-time-driver = { version = "0.3", optional = true, default-features = false }
+hazard3-sync = { version = "0.3", optional = true, default-features = false }
+embassy-time = { version = "0.5", optional = true, default-features = false }
+embassy-sync = { version = "0.8", optional = true, default-features = false }
 
 [profile.release]
 opt-level = "z"
