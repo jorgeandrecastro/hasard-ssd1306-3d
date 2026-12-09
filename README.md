@@ -1,12 +1,12 @@
-# hazard3-ssd1306-3d
+# hasard-ssd1306-3d
 
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/License-MIT%20or%20Apache--2.0-blue.svg)](https://opensource.org/licenses/MIT)
-[![docs.rs](https://docs.rs/hazard3-ssd1306-3d/badge.svg)](https://docs.rs/hazard3-ssd1306-3d)
+[![docs.rs](https://docs.rs/hasard-ssd1306-3d/badge.svg)](https://docs.rs/hasard-ssd1306-3d)
 
 A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64).
 It supports two mutually exclusive async backends:
 
-- **`riscv`** (default): the [Hazard3 async project](https://github.com/jorgeandrecastro/Hazard3)
+- **`riscv`** (default): the [Hasard async project](https://github.com/jorgeandrecastro/Hasard)
   on RISC-V targets.
 - **`arm`**: Embassy on ARM/Cortex-M targets.
 
@@ -21,13 +21,13 @@ Zero allocation · No unsafe code · Integer-friendly
 ## Complete stack
 
 ```text
-hazard3-ssd1306-3d          ← this crate (3D → 2D)
-    ├── hazard3-ssd1306-graphics   (line, circle, triangle…)
+hasard-ssd1306-3d          ← this crate (3D → 2D)
+    ├── hasard-ssd1306-graphics   (line, circle, triangle…)
     ├── embedded-vector            (Vec3)
     ├── embedded-matrix            (Matrix3x3 rotations)
     └── embedded-trig-f32          (sin, cos)
             ↓
-    hazard3-ssd1306  (framebuffer · I2C · flush)
+    hasard-ssd1306  (framebuffer · I2C · flush)
             ↓
     OLED SSD1306 128×64
 ```
@@ -36,13 +36,13 @@ hazard3-ssd1306-3d          ← this crate (3D → 2D)
 
 ## Installation
 
-For the default Hazard3 RISC-V backend:
+For the default Hasard RISC-V backend:
 
 ```toml
 [dependencies]
-hazard3-ssd1306-3d = { version = "0.3", default-features = false, features = ["riscv"] }
-hazard3-ssd1306-graphics = { version = "0.3", default-features = false, features = ["riscv"] }
-hazard3-ssd1306 = { version = "0.8", default-features = false, features = ["riscv"] }
+hasard-ssd1306-3d = { version = "0.3", default-features = false, features = ["riscv"] }
+hasard-ssd1306-graphics = { version = "0.3", default-features = false, features = ["riscv"] }
+hasard-ssd1306 = { version = "0.8", default-features = false, features = ["riscv"] }
 ```
 
 For Embassy on ARM, disable defaults and select `arm` consistently on this crate
@@ -50,9 +50,9 @@ and on direct graphics/driver dependencies:
 
 ```toml
 [dependencies]
-hazard3-ssd1306-3d = { version = "0.3", default-features = false, features = ["arm"] }
-hazard3-ssd1306-graphics = { version = "0.3", default-features = false, features = ["arm"] }
-hazard3-ssd1306 = { version = "0.8", default-features = false, features = ["arm"] }
+hasard-ssd1306-3d = { version = "0.3", default-features = false, features = ["arm"] }
+hasard-ssd1306-graphics = { version = "0.3", default-features = false, features = ["arm"] }
+hasard-ssd1306 = { version = "0.8", default-features = false, features = ["arm"] }
 ```
 
 Do not enable `riscv` and `arm` together, or mix their `time-*`/`sync-*`
@@ -64,9 +64,9 @@ driver for the selected backend.
 ## Quick start
 
 ```rust
-use hazard3_ssd1306_3d::{cube, Camera, rotation_xyz};
-use hazard3_ssd1306_driver::Ssd1306;
-use hazard3_ssd1306_graphics::Graphics;
+use hasard_ssd1306_3d::{cube, Camera, rotation_xyz};
+use hasard_ssd1306_driver::Ssd1306;
+use hasard_ssd1306_graphics::Graphics;
 use embedded_hal_async::i2c::I2c;
 
 async fn draw<I: I2c>(i2c: I, angle: f32) -> Result<(), I::Error> {
@@ -185,7 +185,7 @@ let i = icosahedron(16.0);
 
 ```rust
 use embedded_vector::Vec3;
-use hazard3_ssd1306_3d::{Mesh, Edge};
+use hasard_ssd1306_3d::{Mesh, Edge};
 
 // Tetrahedron: 4 vertices, 6 edges
 let tetra: Mesh<4, 6> = Mesh {
@@ -207,8 +207,8 @@ let tetra: Mesh<4, 6> = Mesh {
 ## Multi-object rotation
 
 ```rust
-use hazard3_ssd1306_3d::{cube, pyramid, octahedron, icosahedron, rotation_xyz, Camera};
-use hazard3_ssd1306_graphics::Graphics;
+use hasard_ssd1306_3d::{cube, pyramid, octahedron, icosahedron, rotation_xyz, Camera};
+use hasard_ssd1306_graphics::Graphics;
 use embedded_trig_f32::consts::TAU;
 
 // Initialize `oled` with the driver required by the graphics library.
@@ -263,7 +263,7 @@ draw_wireframe()
     │       └── None if Z + focal ≤ 0 (camera clipping)
     │
     └── line(gfx, x0, y0, x1, y1, true)
-            └── hazard3-ssd1306-graphics (integer-only Bresenham)
+            └── hasard-ssd1306-graphics (integer-only Bresenham)
                     └── oled.draw_pixel()
                             └── SSD1306 framebuffer
 ```

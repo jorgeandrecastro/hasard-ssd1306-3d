@@ -1,11 +1,11 @@
 #![no_std]
 #![forbid(unsafe_code)]
-//! # hazard3-ssd1306-3d
+//! # hasard-ssd1306-3d
 //!
 //! A `no_std` wireframe 3D engine for SSD1306 OLED displays (128×64).
 //!
 //! Select one of two mutually exclusive async backends:
-//! - `riscv` (default): Hazard3 async for RISC-V targets.
+//! - `riscv` (default): Hasard async for RISC-V targets.
 //! - `arm`: Embassy async for ARM/Cortex-M targets.
 //!   Disable default features and enable `arm` to select this backend.
 //!
@@ -35,15 +35,15 @@
     any(feature = "time-riscv", feature = "sync-riscv"),
     any(feature = "time-arm", feature = "sync-arm")
 ))]
-compile_error!("Hazard3 RISC-V and Embassy ARM features are mutually exclusive; disable default features when selecting ARM.");
+compile_error!("Hasard RISC-V and Embassy ARM features are mutually exclusive; disable default features when selecting ARM.");
 
 #[cfg(all(feature = "riscv", feature = "arm"))]
-compile_error!("Hazard3 RISC-V and Embassy ARM features are mutually exclusive.");
+compile_error!("Hasard RISC-V and Embassy ARM features are mutually exclusive.");
 
 #[cfg(not(any(feature = "time-riscv", feature = "time-arm")))]
 compile_error!("Select a time backend: enable \"riscv\" or \"arm\" (or the corresponding \"time-*\" feature).");
 
-use hazard3_ssd1306_graphics::{line, Graphics};
+use hasard_ssd1306_graphics::{line, Graphics};
 use embedded_hal_async::i2c::I2c;
 use embedded_matrix::Matrix3x3;
 use embedded_trig_f32::{cos, sin};
